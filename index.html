@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-fine Foods · Investor Dashboard</title>
+<style>
+  :root {
+    --page: #f9f9f7;
+    --surface: #fcfcfb;
+    --ink: #0b0b0b;
+    --ink-2: #52514e;
+    --muted: #898781;
+    --grid: #e1e0d9;
+    --baseline: #c3c2b7;
+    --ring: rgba(11,11,11,0.10);
+    --accent: #1e6e42;          /* D-fine Foods brand green */
+    --accent-ink: #0e5030;
+    --accent-wash: rgba(30,110,66,0.08);
+    --series-1: #2a78d6;        /* chart blue */
+    --series-1-soft: #9ec5f4;
+    --good: #006300;
+    --good-bg: rgba(12,163,12,0.10);
+    --warn: #8a5a00;
+    --warn-bg: rgba(250,178,25,0.14);
+    --shadow: 0 1px 2px rgba(11,11,11,0.05), 0 4px 16px rgba(11,11,11,0.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0d0d0d;
+      --surface: #1a1a19;
+      --ink: #ffffff;
+      --ink-2: #c3c2b7;
+      --muted: #898781;
+      --grid: #2c2c2a;
+      --baseline: #383835;
+      --ring: rgba(255,255,255,0.10);
+      --accent: #3f9e68;
+      --accent-ink: #6cc492;
+      --accent-wash: rgba(63,158,104,0.12);
+      --series-1: #3987e5;
+      --series-1-soft: #1c5cab;
+      --good: #0ca30c;
+      --good-bg: rgba(12,163,12,0.16);
+      --warn: #fab219;
+      --warn-bg: rgba(250,178,25,0.12);
+      --shadow: none;
+    }
+  }
+  :root[data-theme="light"] {
+    --page: #f9f9f7; --surface: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e;
+    --muted: #898781; --grid: #e1e0d9; --baseline: #c3c2b7; --ring: rgba(11,11,11,0.10);
+    --accent: #1e6e42; --accent-ink: #0e5030; --accent-wash: rgba(30,110,66,0.08);
+    --series-1: #2a78d6; --series-1-soft: #9ec5f4;
+    --good: #006300; --good-bg: rgba(12,163,12,0.10);
+    --warn: #8a5a00; --warn-bg: rgba(250,178,25,0.14);
+    --shadow: 0 1px 2px rgba(11,11,11,0.05), 0 4px 16px rgba(11,11,11,0.04);
+  }
+  :root[data-theme="dark"] {
+    --page: #0d0d0d; --surface: #1a1a19; --ink: #ffffff; --ink-2: #c3c2b7;
+    --muted: #898781; --grid: #2c2c2a; --baseline: #383835; --ring: rgba(255,255,255,0.10);
+    --accent: #3f9e68; --accent-ink: #6cc492; --accent-wash: rgba(63,158,104,0.12);
+    --series-1: #3987e5; --series-1-soft: #1c5cab;
+    --good: #0ca30c; --good-bg: rgba(12,163,12,0.16);
+    --warn: #fab219; --warn-bg: rgba(250,178,25,0.12);
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+
+  header {
+    display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--grid);
+    background: var(--surface);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-mark {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: var(--accent); color: #fff;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 17px; letter-spacing: -0.5px;
+  }
+  .brand h1 { font-size: 17px; margin: 0; letter-spacing: -0.2px; }
+  .brand small { display: block; color: var(--muted); font-size: 12px; font-weight: 400; }
+
+  .view-switch {
+    margin-left: auto;
+    display: flex; gap: 4px; padding: 4px;
+    background: var(--page); border: 1px solid var(--grid); border-radius: 10px;
+  }
+  .view-switch button {
+    border: 0; background: transparent; color: var(--ink-2);
+    font: 600 13.5px system-ui, sans-serif;
+    padding: 7px 16px; border-radius: 7px; cursor: pointer;
+  }
+  .view-switch button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .view-switch button.active { background: var(--accent); color: #fff; }
+
+  main { max-width: 1120px; margin: 0 auto; padding: 26px 28px 60px; }
+
+  .context-bar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .context-bar label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .context-bar select {
+    font: 600 14px system-ui, sans-serif; color: var(--ink);
+    background: var(--surface); border: 1px solid var(--grid);
+    border-radius: 8px; padding: 8px 12px; min-width: 220px; cursor: pointer;
+  }
+  .next-chip {
+    margin-left: auto;
+    background: var(--accent-wash); color: var(--accent-ink);
+    border: 1px solid var(--ring);
+    padding: 7px 14px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+  }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(215px, 1fr)); gap: 14px; margin-bottom: 22px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 16px 18px 14px; box-shadow: var(--shadow);
+  }
+  .tile .k { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .tile .v { font-size: 26px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.15; }
+  .tile .s { font-size: 12.5px; color: var(--ink-2); margin-top: 4px; }
+  .tile .s .up { color: var(--good); font-weight: 600; }
+
+  .panel {
+    background: var(--surface); border: 1px solid var(--grid); border-radius: 12px;
+    padding: 18px 20px 16px; margin-bottom: 20px; box-shadow: var(--shadow);
+  }
+  .panel h2 { font-size: 15px; margin: 0 0 2px; letter-spacing: -0.1px; }
+  .panel .sub { font-size: 12.5px; color: var(--muted); margin: 0 0 14px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* chart */
+  .chart-wrap { position: relative; }
+  .chart-wrap svg { display: block; width: 100%; height: auto; }
+  .bar { fill: var(--series-1); rx: 0; }
+  .bar:hover { opacity: 0.85; }
+  .gridline { stroke: var(--grid); stroke-width: 1; }
+  .axis-label { fill: var(--muted); font: 11px system-ui, sans-serif; }
+  .tip {
+    position: absolute; pointer-events: none; opacity: 0;
+    background: var(--ink); color: var(--page);
+    font: 600 12px/1.4 system-ui, sans-serif;
+    padding: 6px 10px; border-radius: 7px; white-space: nowrap;
+    transform: translate(-50%, -110%); transition: opacity 80ms;
+  }
+  .tip small { display: block; font-weight: 400; opacity: 0.75; }
+
+  /* tables */
+  .tbl-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th {
+    text-align: left; font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); font-weight: 600; padding: 8px 10px;
+    border-bottom: 1px solid var(--baseline);
+  }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--grid); color: var(--ink-2); }
+  td:first-child { color: var(--ink); font-weight: 500; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  th.num { text-align: right; }
+  tr:last-child td { border-bottom: 0; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px;
+  }
+  .pill.paid { background: var(--good-bg); color: var(--good); }
+  .pill.sched { background: var(--warn-bg); color: var(--warn); }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* allocation bars */
+  .alloc-row { display: grid; grid-template-columns: 130px 1fr 118px; gap: 10px; align-items: center; padding: 6px 0; font-size: 13px; }
+  .alloc-row .nm { color: var(--ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .alloc-track { height: 12px; background: var(--page); border: 1px solid var(--grid); border-radius: 4px; overflow: hidden; }
+  .alloc-fill { height: 100%; background: var(--series-1); border-radius: 3px 4px 4px 3px; }
+  .alloc-val { color: var(--ink-2); text-align: right; font-variant-numeric: tabular-nums; font-size: 12.5px; }
+
+  .cap-track { height: 18px; background: var(--page); border: 1px solid var(--grid); border-radius: 6px; overflow: hidden; margin: 10px 0 6px; }
+  .cap-fill { height: 100%; background: var(--accent); border-radius: 5px 6px 6px 5px; }
+  .cap-legend { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
+
+  .hide { display: none !important; }
+  footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 30px; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">D·f</div>
+    <h1>D-fine Foods<small>Investor Dashboard · FY 2026–27</small></h1>
+  </div>
+  <nav class="view-switch" aria-label="Dashboard view">
+    <button id="btnInvestor" class="active" onclick="setView('investor')">Investor view</button>
+    <button id="btnCompany" onclick="setView('company')">Company view</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- ============ INVESTOR VIEW ============ -->
+  <section id="viewInvestor">
+    <div class="context-bar">
+      <label for="invSelect">Investor</label>
+      <select id="invSelect" onchange="renderInvestor()"></select>
+      <span class="next-chip" id="invNextChip"></span>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Shares held</div><div class="v" id="tShares"></div><div class="s" id="tSharesSub"></div></div>
+      <div class="tile"><div class="k">Investment value</div><div class="v" id="tInvest"></div><div class="s">@ ₹1,00,000 per share</div></div>
+      <div class="tile"><div class="k">Monthly return</div><div class="v" id="tMonthly"></div><div class="s"><span class="up">1.5% / month</span> on investment</div></div>
+      <div class="tile"><div class="k">Annual return</div><div class="v" id="tAnnual"></div><div class="s"><span class="up">18% p.a.</span> · paid monthly</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Monthly payouts — last 12 months</h2>
+      <p class="sub" id="chartSubInv"></p>
+      <div class="chart-wrap" id="invChart"></div>
+    </div>
+
+    <div class="panel">
+      <h2>Payout history</h2>
+      <p class="sub">Credited on the 5th of every month to the registered account.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Month</th><th>Payout date</th><th class="num">Amount</th><th>Reference</th><th>Status</th></tr></thead>
+          <tbody id="invHistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPANY VIEW ============ -->
+  <section id="viewCompany" class="hide">
+    <div class="context-bar">
+      <label>Payout cycle</label>
+      <span style="font-weight:600" id="coCycle"></span>
+      <span class="next-chip" id="coNextChip"></span>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Capital raised</div><div class="v" id="cRaised"></div><div class="s" id="cRaisedSub"></div></div>
+      <div class="tile"><div class="k">Shares issued</div><div class="v" id="cShares"></div><div class="s" id="cSharesSub"></div></div>
+      <div class="tile"><div class="k">Monthly payout obligation</div><div class="v" id="cMonthly"></div><div class="s" id="cMonthlySub"></div></div>
+      <div class="tile"><div class="k">Annual payout obligation</div><div class="v" id="cAnnual"></div><div class="s">18% p.a. across all investors</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Capital raised against authorised value</h2>
+      <p class="sub">Authorised share value ₹80 Cr · 8,000 shares of ₹1,00,000 each</p>
+      <div class="cap-track"><div class="cap-fill" id="capFill"></div></div>
+      <div class="cap-legend"><span id="capLeft"></span><span id="capRight"></span></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Upcoming payouts</h2>
+        <p class="sub" id="upcomingSub"></p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Investor</th><th>Date</th><th class="num">Shares</th><th class="num">Amount</th><th>Status</th></tr></thead>
+            <tbody id="coUpcomingBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Shareholding</h2>
+        <p class="sub" id="allocSub"></p>
+        <div id="allocList"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Payout history — company wide</h2>
+      <p class="sub">Total disbursed to all investors, per monthly cycle.</p>
+      <div class="chart-wrap" id="coChart"></div>
+      <div class="tbl-wrap" style="margin-top:14px">
+        <table>
+          <thead><tr><th>Cycle</th><th>Payout date</th><th class="num">Investors paid</th><th class="num">Total disbursed</th><th>Status</th></tr></thead>
+          <tbody id="coHistBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer>D-fine Foods Pvt. Ltd. · Demo data — UI prototype only</footer>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+/* ---------- constants ---------- */
+const SHARE_PRICE   = 100000;        // ₹1 lakh per share
+const TOTAL_SHARES  = 8000;          // ₹80 Cr authorised
+const MONTHLY_RATE  = 0.015;         // 1.5% / month  → 18% p.a.
+const TODAY         = new Date(2026, 6, 3);   // demo "today"
+const PAYOUT_DAY    = 5;
+
+const INVESTORS = [
+  { id: 1,  name: "Rajesh Menon",    shares: 850, since: "Mar 2024" },
+  { id: 2,  name: "Anita Desai",     shares: 620, since: "Mar 2024" },
+  { id: 3,  name: "Vikram Shah",     shares: 540, since: "Jun 2024" },
+  { id: 4,  name: "Priya Nair",      shares: 475, since: "Aug 2024" },
+  { id: 5,  name: "Suresh Iyer",     shares: 400, since: "Nov 2024" },
+  { id: 6,  name: "Meera Pillai",    shares: 320, since: "Jan 2025" },
+  { id: 7,  name: "Arjun Reddy",     shares: 275, since: "Apr 2025" },
+  { id: 8,  name: "Lakshmi Kutty",   shares: 210, since: "Jul 2025" },
+  { id: 9,  name: "Farhan Ali",      shares: 180, since: "Oct 2025" },
+  { id: 10, name: "Divya Krishnan",  shares: 130, since: "Feb 2026" },
+];
+const ISSUED = INVESTORS.reduce((s, i) => s + i.shares, 0);
+
+/* ---------- helpers ---------- */
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+function inr(n) {                       // full Indian-grouped rupees
+  return "₹" + n.toLocaleString("en-IN");
+}
+function inrShort(n) {                  // compact lakh / crore
+  if (n >= 1e7) return "₹" + (n / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " Cr";
+  if (n >= 1e5) return "₹" + (n / 1e5).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " L";
+  return inr(n);
+}
+function cycleLabel(d)  { return MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+function payoutDate(d)  { return PAYOUT_DAY + " " + MONTHS[d.getMonth()] + " " + d.getFullYear(); }
+
+/* last 12 completed cycles (most recent last) and next 3 upcoming */
+function pastCycles() {
+  const out = [];
+  for (let k = 12; k >= 1; k--) out.push(new Date(TODAY.getFullYear(), TODAY.getMonth() - k, PAYOUT_DAY));
+  return out;
+}
+function nextCycles(n) {
+  const out = [];
+  for (let k = 0; k < n; k++) out.push(new Date(TODAY.getFullYear(), TODAY.getMonth() + k, PAYOUT_DAY));
+  // if this month's payout day already passed, shift window forward
+  if (out[0] <= TODAY) { out.shift(); out.push(new Date(TODAY.getFullYear(), TODAY.getMonth() + n, PAYOUT_DAY)); }
+  return out;
+}
+
+/* ---------- chart (single-series bar, SVG) ---------- */
+function barChart(el, data, labelFn) {
+  const W = 720, H = 200, padL = 56, padB = 26, padT = 12;
+  const max = Math.max(...data.map(d => d.v)) * 1.15;
+  const iw = (W - padL - 8) / data.length;
+  const bw = Math.min(iw - 6, 34);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly payout bar chart">`;
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + (H - padT - padB) * g / 3;
+    const val = max * (1 - g / 3);
+    s += `<line class="gridline" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/>`;
+    s += `<text class="axis-label" x="${padL - 8}" y="${y + 4}" text-anchor="end">${inrShort(Math.round(val))}</text>`;
+  }
+  data.forEach((d, i) => {
+    const h = (d.v / max) * (H - padT - padB);
+    const x = padL + i * iw + (iw - bw) / 2;
+    const y = H - padB - h;
+    s += `<rect class="bar" data-i="${i}" x="${x}" y="${y}" width="${bw}" height="${h}" rx="4"/>`;
+    s += `<text class="axis-label" x="${x + bw / 2}" y="${H - 8}" text-anchor="middle">${d.l}</text>`;
+  });
+  s += "</svg>";
+  el.innerHTML = s;
+
+  const tip = document.getElementById("tip");
+  el.querySelectorAll(".bar").forEach(r => {
+    r.addEventListener("mousemove", e => {
+      const d = data[+r.dataset.i];
+      tip.innerHTML = `${inr(d.v)}<small>${labelFn(d)}</small>`;
+      tip.style.left = e.pageX + "px";
+      tip.style.top  = e.pageY - 8 + "px";
+      tip.style.opacity = 1;
+    });
+    r.addEventListener("mouseleave", () => tip.style.opacity = 0);
+  });
+}
+
+/* ---------- investor view ---------- */
+const sel = document.getElementById("invSelect");
+INVESTORS.forEach(i => sel.add(new Option(`${i.name} — ${i.shares} shares`, i.id)));
+
+function renderInvestor() {
+  const inv = INVESTORS.find(i => i.id === +sel.value);
+  const investment = inv.shares * SHARE_PRICE;
+  const monthly = investment * MONTHLY_RATE;
+  const annual  = monthly * 12;
+
+  document.getElementById("tShares").textContent  = inv.shares.toLocaleString("en-IN");
+  document.getElementById("tSharesSub").textContent = ((inv.shares / ISSUED) * 100).toFixed(1) + "% of issued shares · since " + inv.since;
+  document.getElementById("tInvest").textContent  = inrShort(investment);
+  document.getElementById("tMonthly").textContent = inrShort(monthly);
+  document.getElementById("tAnnual").textContent  = inrShort(annual);
+
+  const next = nextCycles(1)[0];
+  document.getElementById("invNextChip").textContent = "Next payout · " + payoutDate(next) + " · " + inrShort(monthly);
+
+  const cycles = pastCycles();
+  document.getElementById("chartSubInv").textContent =
+    `${inr(monthly)} credited each cycle · ${cycleLabel(cycles[0])} – ${cycleLabel(cycles[cycles.length - 1])}`;
+  barChart(document.getElementById("invChart"),
+    cycles.map(c => ({ v: monthly, l: MONTHS[c.getMonth()], c })),
+    d => "Paid " + payoutDate(d.c));
+
+  document.getElementById("invHistBody").innerHTML = cycles.slice().reverse().map((c, k) =>
+    `<tr><td>${cycleLabel(c)}</td><td>${payoutDate(c)}</td><td class="num">${inr(monthly)}</td>
+     <td>DFF-${c.getFullYear()}${String(c.getMonth() + 1).padStart(2, "0")}-${String(inv.id).padStart(3, "0")}</td>
+     <td><span class="pill paid">Paid</span></td></tr>`).join("");
+}
+
+/* ---------- company view ---------- */
+function renderCompany() {
+  const raised = ISSUED * SHARE_PRICE;
+  const monthlyTotal = raised * MONTHLY_RATE;
+
+  document.getElementById("cRaised").textContent = inrShort(raised);
+  document.getElementById("cRaisedSub").textContent = "of " + inrShort(TOTAL_SHARES * SHARE_PRICE) + " authorised (" + ((raised / (TOTAL_SHARES * SHARE_PRICE)) * 100).toFixed(0) + "%)";
+  document.getElementById("cShares").textContent = ISSUED.toLocaleString("en-IN");
+  document.getElementById("cSharesSub").textContent = (TOTAL_SHARES - ISSUED).toLocaleString("en-IN") + " of " + TOTAL_SHARES.toLocaleString("en-IN") + " still available";
+  document.getElementById("cMonthly").textContent = inrShort(monthlyTotal);
+  document.getElementById("cMonthlySub").textContent = INVESTORS.length + " investors · 5th of every month";
+  document.getElementById("cAnnual").textContent = inrShort(monthlyTotal * 12);
+
+  document.getElementById("capFill").style.width = (raised / (TOTAL_SHARES * SHARE_PRICE) * 100) + "%";
+  document.getElementById("capLeft").textContent  = "Raised " + inrShort(raised) + " · " + ISSUED.toLocaleString("en-IN") + " shares";
+  document.getElementById("capRight").textContent = "Headroom " + inrShort((TOTAL_SHARES - ISSUED) * SHARE_PRICE);
+
+  const next = nextCycles(1)[0];
+  document.getElementById("coCycle").textContent = cycleLabel(next);
+  document.getElementById("coNextChip").textContent = "Next disbursal · " + payoutDate(next) + " · " + inrShort(monthlyTotal);
+
+  /* upcoming: every investor, next cycle */
+  document.getElementById("upcomingSub").textContent =
+    cycleLabel(next) + " cycle · " + inrShort(monthlyTotal) + " total across " + INVESTORS.length + " investors";
+  document.getElementById("coUpcomingBody").innerHTML = INVESTORS.map(i =>
+    `<tr><td>${i.name}</td><td>${payoutDate(next)}</td><td class="num">${i.shares}</td>
+     <td class="num">${inr(i.shares * SHARE_PRICE * MONTHLY_RATE)}</td>
+     <td><span class="pill sched">Scheduled</span></td></tr>`).join("");
+
+  /* shareholding bars */
+  document.getElementById("allocSub").textContent = INVESTORS.length + " investors · " + ISSUED.toLocaleString("en-IN") + " shares issued";
+  const maxSh = Math.max(...INVESTORS.map(i => i.shares));
+  document.getElementById("allocList").innerHTML = INVESTORS.map(i =>
+    `<div class="alloc-row"><span class="nm">${i.name}</span>
+     <div class="alloc-track"><div class="alloc-fill" style="width:${(i.shares / maxSh) * 100}%"></div></div>
+     <span class="alloc-val">${i.shares} · ${((i.shares / ISSUED) * 100).toFixed(1)}%</span></div>`).join("");
+
+  /* history */
+  const cycles = pastCycles();
+  barChart(document.getElementById("coChart"),
+    cycles.map(c => ({ v: monthlyTotal, l: MONTHS[c.getMonth()], c })),
+    d => "Disbursed " + payoutDate(d.c));
+  document.getElementById("coHistBody").innerHTML = cycles.slice().reverse().map(c =>
+    `<tr><td>${cycleLabel(c)}</td><td>${payoutDate(c)}</td><td class="num">${INVESTORS.length}</td>
+     <td class="num">${inr(monthlyTotal)}</td><td><span class="pill paid">Paid</span></td></tr>`).join("");
+}
+
+/* ---------- view switch ---------- */
+function setView(v) {
+  document.getElementById("viewInvestor").classList.toggle("hide", v !== "investor");
+  document.getElementById("viewCompany").classList.toggle("hide", v !== "company");
+  document.getElementById("btnInvestor").classList.toggle("active", v === "investor");
+  document.getElementById("btnCompany").classList.toggle("active", v === "company");
+}
+
+renderInvestor();
+renderCompany();
+</script>
+</body>
+</html>
