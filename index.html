@@ -19,6 +19,8 @@
     --accent-wash: rgba(30,110,66,0.08);
     --series-1: #2a78d6;        /* chart blue */
     --series-1-soft: #9ec5f4;
+    --series-2: #1baf7a;        /* chart aqua */
+    --area-fill: rgba(42,120,214,0.14);
     --good: #006300;
     --good-bg: rgba(12,163,12,0.10);
     --warn: #8a5a00;
@@ -40,6 +42,8 @@
       --accent-wash: rgba(63,158,104,0.12);
       --series-1: #3987e5;
       --series-1-soft: #1c5cab;
+      --series-2: #199e70;
+      --area-fill: rgba(57,135,229,0.18);
       --good: #0ca30c;
       --good-bg: rgba(12,163,12,0.16);
       --warn: #fab219;
@@ -52,6 +56,7 @@
     --muted: #898781; --grid: #e1e0d9; --baseline: #c3c2b7; --ring: rgba(11,11,11,0.10);
     --accent: #1e6e42; --accent-ink: #0e5030; --accent-wash: rgba(30,110,66,0.08);
     --series-1: #2a78d6; --series-1-soft: #9ec5f4;
+    --series-2: #1baf7a; --area-fill: rgba(42,120,214,0.14);
     --good: #006300; --good-bg: rgba(12,163,12,0.10);
     --warn: #8a5a00; --warn-bg: rgba(250,178,25,0.14);
     --shadow: 0 1px 2px rgba(11,11,11,0.05), 0 4px 16px rgba(11,11,11,0.04);
@@ -61,6 +66,7 @@
     --muted: #898781; --grid: #2c2c2a; --baseline: #383835; --ring: rgba(255,255,255,0.10);
     --accent: #3f9e68; --accent-ink: #6cc492; --accent-wash: rgba(63,158,104,0.12);
     --series-1: #3987e5; --series-1-soft: #1c5cab;
+    --series-2: #199e70; --area-fill: rgba(57,135,229,0.18);
     --good: #0ca30c; --good-bg: rgba(12,163,12,0.16);
     --warn: #fab219; --warn-bg: rgba(250,178,25,0.12);
     --shadow: none;
@@ -192,6 +198,26 @@
   .cap-fill { height: 100%; background: var(--accent); border-radius: 5px 6px 6px 5px; }
   .cap-legend { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); }
 
+  /* financials */
+  .legend { display: flex; gap: 18px; margin: 0 0 12px; font-size: 12.5px; color: var(--ink-2); }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legend .l1 i { background: var(--series-1); }
+  .legend .l2 i { background: var(--series-2); }
+  .bar2 { fill: var(--series-2); }
+  .bar2:hover { opacity: 0.85; }
+  .val-line { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .val-area { fill: var(--area-fill); }
+  .val-dot { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+  .live-dot {
+    display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+    background: var(--good); margin-right: 6px; vertical-align: 1px;
+    animation: pulse 1.6s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+  @media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+  .delta-up { color: var(--good); font-weight: 600; }
+
   .hide { display: none !important; }
   footer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 30px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -207,6 +233,7 @@
   <nav class="view-switch" aria-label="Dashboard view">
     <button id="btnInvestor" class="active" onclick="setView('investor')">Investor view</button>
     <button id="btnCompany" onclick="setView('company')">Company view</button>
+    <button id="btnFin" onclick="setView('fin')">Financials</button>
   </nav>
 </header>
 
@@ -294,6 +321,47 @@
           <thead><tr><th>Cycle</th><th>Payout date</th><th class="num">Investors paid</th><th class="num">Total disbursed</th><th>Status</th></tr></thead>
           <tbody id="coHistBody"></tbody>
         </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINANCIALS VIEW ============ -->
+  <section id="viewFin" class="hide">
+    <div class="context-bar">
+      <label>Period</label>
+      <span style="font-weight:600">Trailing 12 months · Jul 2025 – Jun 2026</span>
+      <span class="next-chip"><span class="live-dot"></span>Live valuation feed</span>
+    </div>
+
+    <div class="tiles">
+      <div class="tile"><div class="k">Revenue (TTM)</div><div class="v" id="fRev"></div><div class="s"><span class="delta-up" id="fRevYoY"></span> vs prior year</div></div>
+      <div class="tile"><div class="k">Net profit (TTM)</div><div class="v" id="fProfit"></div><div class="s" id="fMargin"></div></div>
+      <div class="tile"><div class="k"><span class="live-dot"></span>Live valuation</div><div class="v" id="fVal"></div><div class="s" id="fValSub"></div></div>
+      <div class="tile"><div class="k">Implied share value</div><div class="v" id="fShareVal"></div><div class="s" id="fShareValSub"></div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Sales vs net profit — monthly</h2>
+      <p class="sub" id="salesSub"></p>
+      <div class="legend"><span class="l1"><i></i>Sales</span><span class="l2"><i></i>Net profit</span></div>
+      <div class="chart-wrap" id="salesChart"></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2><span class="live-dot"></span>Company valuation trend</h2>
+        <p class="sub" id="valSub"></p>
+        <div class="chart-wrap" id="valChart"></div>
+      </div>
+      <div class="panel">
+        <h2>Quarterly summary</h2>
+        <p class="sub">Revenue, profit and margin by quarter.</p>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Quarter</th><th class="num">Revenue</th><th class="num">Net profit</th><th class="num">Margin</th><th class="num">QoQ growth</th></tr></thead>
+            <tbody id="qtrBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </section>
@@ -468,16 +536,139 @@ function renderCompany() {
      <td class="num">${inr(monthlyTotal)}</td><td><span class="pill paid">Paid</span></td></tr>`).join("");
 }
 
+/* ---------- financials ---------- */
+/* monthly sales & margin, Jul 2025 → Jun 2026, in ₹ lakh */
+const FIN = [
+  { m: "Jul 25", rev: 285, mgn: 14.2 }, { m: "Aug 25", rev: 292, mgn: 14.8 },
+  { m: "Sep 25", rev: 301, mgn: 15.1 }, { m: "Oct 25", rev: 322, mgn: 15.6 },
+  { m: "Nov 25", rev: 348, mgn: 16.2 }, { m: "Dec 25", rev: 361, mgn: 17.0 },
+  { m: "Jan 26", rev: 340, mgn: 15.8 }, { m: "Feb 26", rev: 352, mgn: 16.1 },
+  { m: "Mar 26", rev: 368, mgn: 16.6 }, { m: "Apr 26", rev: 381, mgn: 17.2 },
+  { m: "May 26", rev: 396, mgn: 17.5 }, { m: "Jun 26", rev: 412, mgn: 18.1 },
+].map(d => ({ ...d, revR: d.rev * 1e5, profitR: Math.round(d.rev * 1e5 * d.mgn / 100) }));
+
+/* monthly valuation marks, ₹ crore (last = live base) */
+const VALUATION = [72, 74, 75, 78, 81, 84, 83, 86, 89, 92, 95, 98.4];
+const PRIOR_YEAR_REV = 352e6;          // ₹35.2 Cr TTM a year ago
+
+function groupedBarChart(el, data) {
+  const W = 720, H = 220, padL = 56, padB = 26, padT = 12;
+  const max = Math.max(...data.map(d => d.revR)) * 1.12;
+  const iw = (W - padL - 8) / data.length, bw = Math.min((iw - 8) / 2, 16);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly sales and net profit bar chart">`;
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + (H - padT - padB) * g / 3;
+    s += `<line class="gridline" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/>`;
+    s += `<text class="axis-label" x="${padL - 8}" y="${y + 4}" text-anchor="end">${inrShort(Math.round(max * (1 - g / 3)))}</text>`;
+  }
+  const plotH = H - padT - padB;
+  data.forEach((d, i) => {
+    const x0 = padL + i * iw + (iw - bw * 2 - 2) / 2;
+    const h1 = d.revR / max * plotH, h2 = d.profitR / max * plotH;
+    s += `<rect class="bar" data-i="${i}" data-k="rev" x="${x0}" y="${H - padB - h1}" width="${bw}" height="${h1}" rx="3"/>`;
+    s += `<rect class="bar2" data-i="${i}" data-k="pft" x="${x0 + bw + 2}" y="${H - padB - h2}" width="${bw}" height="${h2}" rx="3"/>`;
+    s += `<text class="axis-label" x="${x0 + bw + 1}" y="${H - 8}" text-anchor="middle">${d.m.split(" ")[0]}</text>`;
+  });
+  s += "</svg>";
+  el.innerHTML = s;
+  const tip = document.getElementById("tip");
+  el.querySelectorAll("rect").forEach(r => {
+    r.addEventListener("mousemove", e => {
+      const d = data[+r.dataset.i];
+      tip.innerHTML = r.dataset.k === "rev"
+        ? `${inrShort(d.revR)} sales<small>${d.m} · margin ${d.mgn}%</small>`
+        : `${inrShort(d.profitR)} net profit<small>${d.m} · margin ${d.mgn}%</small>`;
+      tip.style.left = e.pageX + "px"; tip.style.top = e.pageY - 8 + "px"; tip.style.opacity = 1;
+    });
+    r.addEventListener("mouseleave", () => tip.style.opacity = 0);
+  });
+}
+
+function valuationChart(el, series) {
+  const W = 720, H = 200, padL = 52, padB = 26, padT = 14;
+  const min = Math.min(...series) * 0.96, max = Math.max(...series) * 1.03;
+  const X = i => padL + i * (W - padL - 14) / (series.length - 1);
+  const Y = v => padT + (1 - (v - min) / (max - min)) * (H - padT - padB);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Company valuation trend line chart">`;
+  for (let g = 0; g <= 3; g++) {
+    const y = padT + (H - padT - padB) * g / 3;
+    s += `<line class="gridline" x1="${padL}" y1="${y}" x2="${W}" y2="${y}"/>`;
+    s += `<text class="axis-label" x="${padL - 8}" y="${y + 4}" text-anchor="end">₹${(max - (max - min) * g / 3).toFixed(0)} Cr</text>`;
+  }
+  const pts = series.map((v, i) => `${X(i)},${Y(v)}`).join(" ");
+  s += `<polygon class="val-area" points="${padL},${H - padB} ${pts} ${X(series.length - 1)},${H - padB}"/>`;
+  s += `<polyline class="val-line" points="${pts}"/>`;
+  FIN.forEach((d, i) => { if (i % 2 === 0) s += `<text class="axis-label" x="${X(i)}" y="${H - 8}" text-anchor="middle">${d.m.split(" ")[0]}</text>`; });
+  series.forEach((v, i) => s += `<circle class="val-dot" data-i="${i}" cx="${X(i)}" cy="${Y(v)}" r="${i === series.length - 1 ? 5 : 3.5}"/>`);
+  s += "</svg>";
+  el.innerHTML = s;
+  const tip = document.getElementById("tip");
+  el.querySelectorAll(".val-dot").forEach(c => {
+    c.addEventListener("mousemove", e => {
+      const i = +c.dataset.i;
+      tip.innerHTML = `₹${series[i].toFixed(1)} Cr<small>${FIN[i].m}${i === series.length - 1 ? " · live" : ""}</small>`;
+      tip.style.left = e.pageX + "px"; tip.style.top = e.pageY - 8 + "px"; tip.style.opacity = 1;
+    });
+    c.addEventListener("mouseleave", () => tip.style.opacity = 0);
+  });
+}
+
+let liveVal = VALUATION[VALUATION.length - 1];
+function renderFinancials() {
+  const revTTM = FIN.reduce((s, d) => s + d.revR, 0);
+  const profitTTM = FIN.reduce((s, d) => s + d.profitR, 0);
+  const margin = profitTTM / revTTM * 100;
+
+  document.getElementById("fRev").textContent = inrShort(revTTM);
+  document.getElementById("fRevYoY").textContent = "↑ " + ((revTTM / PRIOR_YEAR_REV - 1) * 100).toFixed(1) + "%";
+  document.getElementById("fProfit").textContent = inrShort(profitTTM);
+  document.getElementById("fMargin").textContent = margin.toFixed(1) + "% net margin (TTM)";
+
+  document.getElementById("salesSub").textContent =
+    "Best month " + FIN[FIN.length - 1].m + " · " + inrShort(FIN[FIN.length - 1].revR) + " sales, " + inrShort(FIN[FIN.length - 1].profitR) + " profit";
+  groupedBarChart(document.getElementById("salesChart"), FIN);
+
+  document.getElementById("qtrBody").innerHTML = [0, 3, 6, 9].map((st, qi) => {
+    const q = FIN.slice(st, st + 3);
+    const rev = q.reduce((s, d) => s + d.revR, 0), pft = q.reduce((s, d) => s + d.profitR, 0);
+    const prev = qi === 0 ? null : FIN.slice(st - 3, st).reduce((s, d) => s + d.revR, 0);
+    return `<tr><td>Q${qi + 1} FY26</td><td class="num">${inrShort(rev)}</td><td class="num">${inrShort(pft)}</td>
+      <td class="num">${(pft / rev * 100).toFixed(1)}%</td>
+      <td class="num">${prev ? '<span class="delta-up">↑ ' + ((rev / prev - 1) * 100).toFixed(1) + "%</span>" : "—"}</td></tr>`;
+  }).join("");
+
+  updateLiveValuation(true);
+}
+
+function updateLiveValuation(first) {
+  if (!first) liveVal = Math.max(96, Math.min(101, liveVal + (Math.random() - 0.48) * 0.18));
+  const series = VALUATION.slice(0, -1).concat(liveVal);
+  const perShare = liveVal * 1e7 / TOTAL_SHARES;
+
+  document.getElementById("fVal").textContent = "₹" + liveVal.toFixed(2) + " Cr";
+  document.getElementById("fValSub").textContent = "↑ " + ((liveVal / VALUATION[0] - 1) * 100).toFixed(0) + "% over 12 months · updates every 3s";
+  document.getElementById("fShareVal").textContent = inrShort(Math.round(perShare));
+  document.getElementById("fShareValSub").textContent = "+" + ((perShare / SHARE_PRICE - 1) * 100).toFixed(0) + "% over ₹1 L face value";
+  document.getElementById("valSub").textContent = "Monthly marks · latest point is the live figure (₹" + liveVal.toFixed(2) + " Cr)";
+  valuationChart(document.getElementById("valChart"), series);
+}
+setInterval(() => {
+  if (!document.getElementById("viewFin").classList.contains("hide")) updateLiveValuation(false);
+}, 3000);
+
 /* ---------- view switch ---------- */
 function setView(v) {
   document.getElementById("viewInvestor").classList.toggle("hide", v !== "investor");
   document.getElementById("viewCompany").classList.toggle("hide", v !== "company");
+  document.getElementById("viewFin").classList.toggle("hide", v !== "fin");
   document.getElementById("btnInvestor").classList.toggle("active", v === "investor");
   document.getElementById("btnCompany").classList.toggle("active", v === "company");
+  document.getElementById("btnFin").classList.toggle("active", v === "fin");
 }
 
 renderInvestor();
 renderCompany();
+renderFinancials();
 </script>
 </body>
 </html>
